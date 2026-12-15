@@ -1,0 +1,4 @@
+interface:
+  display_name: "Transcribe Guitar for Fretz"
+  short_description: "Build timed guitar tab and chord-aware practice loops"
+  default_prompt: "Use $transcribe-guitar to turn my recording into a checked Fretz study with synced tab, harmonic analysis and practice loops."

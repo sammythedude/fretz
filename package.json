@@ -1,0 +1,11 @@
+{
+  "name": "fretz",
+  "private": true,
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "test": "node scripts/test.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fretz · Fusion practice</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js"></script>
+    <link rel="icon" href="assets/pick.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <button id="home" class="brand"><img width="32" src="assets/pick.svg" alt="" />Fretz</button>
+        <nav>
+          <button id="playerNav"><i data-i="CirclePlay"></i>Player</button
+          ><button id="libraryNav"><i data-i="LibraryBig"></i>Library</button
+          ><button id="practiceNav"><i data-i="Guitar"></i>Practice</button>
+        </nav>
+        <div class="right">
+          <a href="guide.html" class="guideLink">Build notes</a>
+          <button id="theme" aria-label="Switch to light mode"></button>
+          <button id="savedNav" title="Saved sequences and phrases">
+            <i data-i="Bookmark"></i><span>Saved</span></button
+          ><button id="keys" title="Keyboard shortcuts"><i data-i="Keyboard"></i></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="library" hidden>
+        <div class="heading">
+          <h1>Library</h1>
+          <span id="stats"></span>
+        </div>
+        <div id="searchRow">
+          <label class="search"
+            ><i data-i="Search"></i
+            ><input
+              type="search"
+              id="query"
+              placeholder="Search a sequence, chord, progression or technique…"
+              autocomplete="off"
+          /></label>
+          <div class="toggle" id="views">
+            <button>Videos</button><button>Sequences</button><button>Long lines</button
+            ><button>Saved</button><button>Phrases</button>
+          </div>
+        </div>
+        <div id="topics"></div>
+        <div id="results"></div>
+      </section>
+      <section id="desk">
+        <div class="heading" id="songHeader">
+          <div class="songName">
+            <h1 id="song"></h1>
+            <span id="artist"></span
+            ><button id="about" title="Source and transcription notes"><i data-i="Info"></i></button>
+          </div>
+          <div class="row" id="unitControls">
+            <div id="scope" class="toggle" aria-label="Practice unit">
+              <button>Sequences</button><button>Phrases</button>
+            </div>
+            <button id="openList" class="pill">
+              <i data-i="ListMusic"></i><span id="count"></span><i data-i="ChevronDown"></i>
+            </button>
+          </div>
+        </div>
+        <div id="labHeader" class="heading" hidden>
+          <button id="return"><i data-i="ArrowLeft"></i> Back to player</button>
+          <h1 id="labName"></h1>
+        </div>
+        <div class="stage">
+          <div id="film">
+            <div id="demoPanel" hidden>
+              <div class="demoLabel">Original study · <span id="demoTempo"></span></div>
+              <div id="demoChord"></div>
+              <div id="demoBeats"></div>
+              <div id="demoChanges"></div>
+            </div>
+            <video id="video" playsinline preload="auto"></video
+            ><button class="playCover" title="Play video"><i data-i="Play"></i></button
+            ><button id="full" title="Full screen video"><i data-i="Maximize"></i></button>
+          </div>
+          <div id="lab" hidden></div>
+          <div class="study">
+            <div class="explain">
+              <div class="row">
+                <span id="phraseNo" class="cap"></span>
+                <div class="right">
+                  <button id="previous" title="Previous phrase"><i data-i="ChevronLeft"></i></button
+                  ><button id="next" title="Next phrase"><i data-i="ChevronRight"></i></button
+                  ><button id="save" title="Save phrase"><i data-i="Bookmark"></i></button>
+                </div>
+              </div>
+              <h2 id="idea"></h2>
+              <div id="chips"></div>
+              <p id="tip"></p>
+              <div class="studyActions">
+                <button id="apply">Where else can I use this? <i data-i="ArrowUpRight"></i></button>
+                <button id="compare" hidden></button>
+                <button id="allLines" hidden>All lines</button>
+                <a id="storyView" href="story.html" target="_blank" rel="noopener" hidden
+                  >Story view ↗</a
+                >
+              </div>
+            </div>
+            <div class="tabs">
+              <div class="row">
+                <b>Live tab</b><small id="estimate"></small><span id="tabHint"></span
+                ><button id="motifLoop" hidden><i data-i="Repeat"></i><span></span></button
+                ><span class="right" id="readout"></span
+                ><span id="bendTrace" class="right" hidden></span>
+              </div>
+              <div id="tablature"></div>
+            </div>
+          </div>
+        </div>
+        <div class="transport">
+          <div id="timeline">
+            <div id="rail"></div>
+            <input aria-label="Seek" type="range" min="0" max="100" step=".001" value="0" id="seek" />
+          </div>
+          <div class="controls">
+            <div class="cluster">
+              <button id="prev" title="Previous phrase"><i data-i="SkipBack"></i></button
+              ><button id="play" title="Play or pause"></button
+              ><button id="forward" title="Next phrase"><i data-i="SkipForward"></i></button
+              ><span id="clock"></span>
+            </div>
+            <div class="toggle" id="mix">
+              <button><i data-i="Video"></i>Video audio</button
+              ><button><i data-i="Guitar"></i>Guitar only</button>
+            </div>
+            <div class="cluster tools">
+              <div class="split">
+                <button id="loop" title="Loop sequence (L)">
+                  <i data-i="Repeat"></i><span>Loop</span></button
+                ><button id="loopOptions" title="Loop options"><i data-i="ChevronDown"></i></button>
+              </div>
+              <label class="pill speed"
+                ><span id="speedLabel">1×</span><i data-i="ChevronDown"></i
+                ><select aria-label="Playback speed" id="speed"></select
+              ></label>
+              <div class="sound">
+                <button id="mute" title="Mute"><i data-i="Volume2"></i></button
+                ><input
+                  type="range"
+                  id="volume"
+                  min="0"
+                  max="1"
+                  value=".85"
+                  step=".01"
+                  aria-label="Volume"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <section class="neck">
+          <div class="row">
+            <h3>Fretboard</h3>
+            <span class="divider"></span><span id="scale"></span>
+            <div class="right">
+              <button class="pill" id="myShapes" title="Compare and edit C, A, G and E shapes">
+                My shapes
+              </button>
+              <button class="pill" id="focus" title="Toggle active box or full neck">
+                <i data-i="LayoutGrid"></i><span>Active box</span>
+              </button>
+              <div class="toggle" id="labelMode"><button>Notes</button><button>Intervals</button></div>
+              <label class="pill position"
+                ><i data-i="MoveHorizontal"></i><span id="posName">Original position</span
+                ><i data-i="ChevronDown"></i
+                ><select id="position" aria-label="Fingering position"></select
+              ></label>
+            </div>
+          </div>
+          <div id="scrollNeck"><div id="board"></div></div>
+          <div class="legend">
+            <span><em class="now"></em>Playing</span><span><em class="path"></em>Phrase</span
+            ><span><em class="root"></em><b id="rootKey">Root</b></span
+            ><span><em class="in"></em><b id="family">Scale</b></span
+            ><span><em class="outside"></em>Outside shape</span
+            ><span
+              id="bendKey"
+              title="Bend on the marked fret. A dashed amber ring shows the equivalent pitch when it falls on a fret."
+              ><em class="bendTarget"></em>Bend target</span
+            ><span id="anchorKey" hidden><em class="landmark"></em><b id="anchorName"></b></span>
+            <small id="fretHint">Select a note to hear it</small>
+          </div>
+        </section>
+      </section>
+    </main>
+    <dialog id="modal">
+      <div class="row">
+        <h2 id="modalTitle"></h2>
+        <button class="right" id="close" title="Close"><i data-i="X"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script src="assets/icons.js"></script>
+    <script src="demo.js"></script>
+    <script src="band.js"></script>
+    <script src="assets/guitar.js"></script>
+    <script src="groove.js"></script>
+    <script src="music.js"></script>
+    <script src="shapes.js"></script>
+    <script src="positions.js"></script>
+    <script src="sequences.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

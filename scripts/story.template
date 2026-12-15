@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fretz · Solo story</title>
+    <style>
+      @font-face {
+        font-family: DM;
+        src: url(assets/sans.woff2);
+        font-weight: 100 1000;
+      }
+      @font-face {
+        font-family: Mono;
+        src: url(assets/mono.woff2);
+      }
+      body {
+        margin: 0;
+        background: #08090b;
+        display: grid;
+        place-items: center;
+        height: 100dvh;
+      }
+      main {
+        position: relative;
+        width: min(100vw, 56.25dvh);
+        aspect-ratio: 9/16;
+        overflow: hidden;
+        background: #090a0c;
+      }
+      video,
+      canvas {
+        position: absolute;
+        width: 100%;
+        left: 0;
+        top: 0;
+      }
+      video {
+        visibility: hidden;
+      }
+      #scene {
+        height: 100%;
+      }
+      canvas {
+        pointer-events: none;
+      }
+      button {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        border: none;
+        background: none;
+        color: white;
+      }
+      button span {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: 50%;
+        top: 24%;
+        width: 17%;
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: #0a0b0dcc;
+      }
+      button.playing span {
+        display: none;
+      }
+      svg {
+        width: 44%;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <video playsinline preload="auto"></video>
+      <canvas id="scene" width="1080" height="1920" aria-hidden="true"></canvas>
+      <canvas
+        id="overlay"
+        width="1080"
+        height="1920"
+        aria-label="Fretz solo with live commentary, tablature and fretboard"
+      ></canvas>
+      <button aria-label="Play Fretz">
+        <span
+          ><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3 22 12 6 21Z" /></svg
+        ></span>
+      </button>
+    </main>
+    <script src="local/catalog.js"></script>
+    <script src="music.js"></script>
+    <script src="shapes.js"></script>
+    <script src="positions.js"></script>
+    <script src="story.js"></script>
+  </body>
+</html>
