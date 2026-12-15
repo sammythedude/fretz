@@ -134,6 +134,15 @@
           margin-top: 10px;
         }
       }
+      details {
+        margin-top: 28px;
+        overflow-wrap: anywhere;
+      }
+      summary {
+        font-size: 18px;
+        cursor: pointer;
+        font-weight: 650;
+      }
     </style>
   </head>
   <body>
@@ -148,18 +157,13 @@
     </header>
     <main>
       <div class="eyebrow">Build notes · Guitar transcription</div>
-      <h1>Can I play that line somewhere else?</h1>
+      <h1>How I built Fretz</h1>
       <p>
-        I wanted to experiment with Astra 6.3 since it can understand audio natively. I really just
-        wanted to see how well it could help me transcribe guitar solos. I use this for educational
-        purposes only.
+        i wanted to see how good astra 6.3 is at transcribing guitar solos since it can understand audio
+        natively. it’s still experimental and it gets stuff wrong.
       </p>
-      <p>
-        I’d learn a fusion line way up the neck and then someone would play the same change in a
-        different key. Suddenly I didn’t know the line anymore. I wanted to hear what the player was
-        aiming for and find that sound in a box I already knew.
-      </p>
-      <a class="try" href="index.html">Play the four-bar study ↗</a><a href="#skill">Use the skill</a>
+      <p><strong>I use this for educational purposes only.</strong></p>
+      <a class="try" href="index.html">Try the demos ↗</a><a href="#skill">Use the skill</a>
       <figure>
         <img
           width="1440"
@@ -188,9 +192,10 @@
       <article>
         <h3>“I don’t think it’s just chromatic.”</h3>
         <p>
-          In bar two of the demo, the target is the <b>3 of G7</b>. Play frets 8, 6, 7 on the high E.
-          That’s a half step above, a half step below, then the target. Now go up one fret when Cmaj7
-          arrives. You’ve just used the same fret as both a neighbor and a resolution.
+          In bar two of <a href="index.html#minor-bop">Minor bebop</a>, the target is the
+          <b>3 of G7</b>. Play frets 8, 6, 7 on the high E. That’s a half step above, a half step below,
+          then the target. Now go up one fret when Cm9 arrives. You’ve just used the same fret as both a
+          neighbor and a resolution.
         </p>
       </article>
       <article>
@@ -205,9 +210,10 @@
       <article>
         <h3>“The bends are not heard.”</h3>
         <p>
-          A bend can climb, fall a little and go back up on one pick attack. Listen to the last bar of
-          the demo. <b>One attack, one moving string.</b> Pause and tap the amber target. Then play it
-          yourself and listen for the difference between getting close and settling on pitch.
+          A bend can climb, fall a little and go back up on one pick attack. Try the opening of
+          <a href="index.html#blue-hour">Slow blues</a>. <b>One attack, one moving string.</b> Pause and
+          tap the amber target. Then play it yourself and listen for the difference between getting
+          close and settling on pitch.
         </p>
       </article>
       <article>
@@ -222,7 +228,7 @@
       <article>
         <h3>“It’s hitting the changes. What about the phrasing within the chord?”</h3>
         <p>
-          It’s easy to get the last note right and still ruin the groove. In the demo, count
+          It’s easy to get the last note right and still ruin the groove. In Minor bebop, count
           <b>two, and, three</b> over G7. The lower neighbor sits on the swung “and.” Move it onto three
           and you’ve pushed the whole point of the enclosure out of place. Try the line in Practice with
           swing and then with straight funk.
@@ -250,15 +256,41 @@
           against the take. Build a local practice loop that follows the changes. Tell me where you’re
           unsure and keep my files private.
         </blockquote>
-        <button id="copy" aria-live="polite">Copy prompt</button
-        ><a href="https://github.com/sammythedude/fretz#run-it-locally">Local setup ↗</a>
+        <button id="copy" aria-live="polite">Copy prompt</button><a href="#setup">Local setup ↓</a>
       </aside>
+      <details id="setup">
+        <summary>Local setup</summary>
+        <p>
+          Download <a href="https://github.com/sammythedude/fretz">Fretz</a> and open
+          <code>index.html</code> for the demos. To add your own recordings, install Python 3 and FFmpeg
+          with ffprobe. Run <code>python3 scripts/build.py</code> to create the local folders.
+        </p>
+        <p>
+          Have the agent put your video in <code>local/media/take-one.mp4</code> and the
+          <a
+            href="https://github.com/sammythedude/fretz/blob/main/.agents/skills/transcribe-guitar/references/score.md"
+            >score</a
+          >
+          in <code>local/data/take-one.json</code>. Run the same command again and open
+          <code>local.html</code>. Git ignores the local library. Check your agent’s data settings
+          before sharing a take.
+        </p>
+        <p>
+          With Node 20+ and Chrome installed, run <code>npm ci</code> and <code>npm test</code> to check
+          playback. The player uses
+          <a href="https://github.com/sammythedude/fretz/tree/main/assets"
+            >FreePats samples, Lucide, DM Sans and IBM Plex Mono</a
+          >.
+        </p>
+      </details>
       <p>
-        This is experimental. The demo is an original exercise so you can try the controls. The best
-        check for a transcription is still to slow the recording down and play along.
+        This is experimental. The demos are original exercises. The best check for a transcription is
+        still to slow the recording down and play along.
       </p>
     </main>
     <script>
+      document.querySelector('a[href="#setup"]').onclick = () =>
+        (document.getElementById('setup').open = true)
       const copy = document.getElementById('copy')
       copy.onclick = async () => {
         const prompt = document.getElementById('prompt')

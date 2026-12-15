@@ -251,6 +251,7 @@ function experiments(section) {
   ]
   const options = order.map((i) => choices[i])
   if (follow) options.push(['Play the changes'])
+  else if (section.rhythm) options.unshift(['Original groove'])
   if (
     section.notes.length >= 8 &&
     !section.notes.some((n) => n[5]) &&
@@ -413,7 +414,7 @@ function chordForLine(symbol, shift) {
         ? 'm6'
         : /^m(?!aj)/.test(quality)
           ? 'm7'
-          : /^maj/.test(quality) || quality === '' || quality === '5'
+          : /^maj/.test(quality) || quality === '' || quality === '5' || quality === '6'
             ? 'maj7'
             : '7'
   const c = practiceChord(
@@ -435,6 +436,7 @@ function chordForLine(symbol, shift) {
   else if (/13/.test(quality)) c.tension = 9
   if (/alt|♭13/.test(quality)) c.extra = 8
   if (c.tension === 8) delete c.extra
+  if (quality === '6') c.intervals[3] = 9
   if (quality === '5') {
     c.intervals = [0, 7, 12, 19]
     c.bassFifth = 7
@@ -542,7 +544,11 @@ function playChanges(s, source, shift, choices, targets, style) {
       lengths.push(Math.min(4, length - j))
     }
     cursor += length
-    const times = phraseTiming(line, start, end, beat, swing, targets, pattern)
+    // On the original groove preserve the performed pickups, mutes and rests.
+    const originalFeel = book?.demo && book.style === style && pattern?.length === line.length
+    const times = originalFeel
+      ? line.map((stack) => stack[0][0] - s.start)
+      : phraseTiming(line, start, end, beat, swing, targets, pattern)
     let lastMap
     for (const [i, stack] of line.entries()) {
       const at = times[i]
@@ -558,7 +564,11 @@ function playChanges(s, source, shift, choices, targets, style) {
       }
       for (const n of stack) {
         const played = source[index++]
-        notes.push([at, practiceDuration(n, line, i, times, end), ...played.slice(2)])
+        notes.push([
+          at,
+          originalFeel ? n[1] : practiceDuration(n, line, i, times, end),
+          ...played.slice(2),
+        ])
       }
     }
   }
@@ -790,6 +800,7 @@ function arrange(s, which, transpose, requestedStyle) {
 // The transport and note previews share one output. A seek fades the old voices together.
 let ctx,
   master,
+  leadBus,
   bus,
   scheduled = -1
 function unlock() {
@@ -811,6 +822,7 @@ function flush() {
     setTimeout(() => old.disconnect(), 70)
   }
   bus = ctx.createGain()
+  leadBus = song.demo ? demoAmp(ctx, bus, lab?.style || song.style) : bus
   if (splitMix()) {
     const right = ctx.createStereoPanner()
     right.pan.value = 1
@@ -953,7 +965,7 @@ function pluck(m, d, when = 0, back = false, curve, fraction = 0, touch = {}) {
   filter.frequency.setValueAtTime(bright, start)
   filter.frequency.setTargetAtTime(Math.max(1120, bright * 0.63), start + 0.001, decay * 0.59)
   filter.frequency.setTargetAtTime(touch.muted ? 440 : 940, off, release * 0.62)
-  source.connect(drive).connect(filter).connect(env).connect(bus)
+  source.connect(drive).connect(filter).connect(env).connect(leadBus)
   // A little finger vibrato arrives late, only on held, unbent notes.
   if (!curve && held > 0.52 && length > 0.28 && touch.string) {
     const speed = 5.04 + 0.09 * touch.string

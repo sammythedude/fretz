@@ -14,6 +14,12 @@ function sequenceEdition(source) {
     }
     const [, last, title, chord, tip, focus = i] = entry
     const parts = source.segments.slice(i, last + 1)
+    // Each demo phrase covers one bar and one chord run. Reuse the same
+    // attack pattern when practicing that bar on its own.
+    if (source.demo)
+      parts.forEach((part, j) => {
+        part.rhythm = [entry[6][j]]
+      })
     const anchor = source.segments[focus]
     const changes = parts.flatMap((part) => [
       { at: part.start, root: part.root, scale: part.scale, intervals: part.intervals },

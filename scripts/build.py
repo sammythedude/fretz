@@ -109,7 +109,8 @@ def prepare(path):
 
 if __name__ == "__main__":
     demo = json.loads((ROOT / "demo.js").read_text(encoding="utf-8").split("=",1)[1])
-    validate(demo[0])
+    for study in demo:
+        validate(study)
     for folder in ("data","media","left"):
         (LOCAL / folder).mkdir(parents=True, exist_ok=True)
     books = []
@@ -123,4 +124,4 @@ if __name__ == "__main__":
         (ROOT / "story.html").write_bytes((ROOT / "scripts/story.template").read_bytes())
         print("Open local.html to play your studies.")
     else:
-        print("Demo checked. Add matching local/data/*.json and local/media/*.mp4 files to build local.html.")
+        print("Demos checked. Add matching local/data/*.json and local/media/*.mp4 files to build local.html.")

@@ -156,6 +156,7 @@ function openSong(
     .setAttribute('aria-label', song.demo ? 'Play study' : 'Play video')
   $('demoPanel').hidden = !song.demo
   $('full').hidden = !!song.demo
+  if (song.demo) showDemo(song)
   position = ''
   if (video.getAttribute('src') !== s.src) {
     video.src = s.src
@@ -1431,6 +1432,7 @@ function tick() {
       const sum = seg.notes
         .concat(song.segments[si + 1]?.notes || [])
         .filter((n) => !repeat || n[0] < repeat.b)
+      if (song.demo) sum.beat = 60 / song.pulse.bpm
       schedule(t, sum, rate, [])
     }
   }
@@ -1463,6 +1465,7 @@ function buildLab() {
   }
   if (lab) pause()
   lab = result
+  if (song.demo) sessionBalance(lab.backing, lab.style)
   const functions = lab.roman.split(' · ')
   lab.timeline = lab.chords.map((chord, i) => ({ at: lab.starts[i], chord, roman: functions[i] }))
 
@@ -1915,9 +1918,14 @@ const startStudy = sequenceBooks.find((s) => s.id === location.hash.slice(1))
 async function start() {
   const first = startStudy || sequenceBooks[0]
   if (first.demo) {
-    const sound = await renderDemo(first)
-    Object.assign(first, sound)
-    Object.assign(first.source, sound)
+    await Promise.all(
+      sequenceBooks.map(async (book) => {
+        const sound = await renderDemo(book)
+        Object.assign(book, sound)
+        Object.assign(book.source, sound)
+      }),
+    )
+    setupDemos()
     mix = 2
   }
   openSong(first)

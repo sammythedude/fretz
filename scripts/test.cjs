@@ -19,7 +19,7 @@ const url = (name) => pathToFileURL(process.cwd() + '/' + name).href
     })
     await p.goto(url('index.html'))
     await p.waitForFunction(() => video.readyState >= 2)
-    assert.equal(await p.textContent('#demoChord'), 'Dm7')
+    assert.equal(await p.textContent('#demoChord'), 'Dm7♭5')
     await p.click('#theme')
     await p.reload()
     await p.waitForFunction(() => video.readyState >= 2)
@@ -29,31 +29,66 @@ const url = (name) => pathToFileURL(process.cwd() + '/' + name).href
     await p.click('#mix button:last-child')
     await p.waitForFunction(() => splitMix() && !splitTrack.paused && splitTrack.currentTime > 0)
     await p.click('#play')
-    await p.evaluate(() => seek(3.2))
-    await p.waitForFunction(() => $('demoChord').textContent === 'G7')
+    await p.click('#demoChanges button:nth-child(2)')
+    await p.waitForFunction(() => $('demoChord').textContent === 'G7♭9')
     await p.click('#motifLoop')
-    assert.deepEqual(await p.evaluate(() => [repeat.a, repeat.b]), [3.125, 4.125])
+    assert.deepEqual(await p.evaluate(() => [repeat.a, repeat.b]), [2.027027, 2.837838])
     await p.click('#motifLoop')
     await p.click('#apply')
-    assert.deepEqual(await p.evaluate(() => lab.chords.map((c) => c.name)), ['Dm7', 'G7', 'Cmaj7'])
+    assert.deepEqual(await p.evaluate(() => lab.chords.map((c) => c.name)), [
+      'Dø7',
+      'G7♭9',
+      'Cm9',
+      'Cm6',
+    ])
     await p.selectOption('#shift', '2')
     await p.selectOption('#backingStyle', 'fusion')
-    assert.deepEqual(await p.evaluate(() => lab.chords.map((c) => c.root)), [4, 9, 2])
+    assert.deepEqual(await p.evaluate(() => lab.chords.map((c) => c.root)), [4, 9, 2, 2])
     await p.click('#play')
     await p.waitForFunction(() => labPlaying && now() > 0.1)
     await p.click('#return')
     await p.click('#scope button:last-child')
-    await p.evaluate(() => seek(8.5))
+    await p.click('#demoPicker button:last-child')
+    await p.waitForFunction(() => song.id === 'blue-hour' && video.readyState >= 2)
+    await p.evaluate(() => seek(0.5))
     await p.waitForSelector('#bendTrace')
     await p.click('#save')
     await p.click('#savedNav')
     await p.waitForSelector('#results .listItem')
     await p.click('#libraryNav')
     await p.fill('#query', 'enclosure')
-    await p.click('#results .listItem')
+    await p.locator('#results .listItem').first().click()
     assert.match(await p.textContent('#idea'), /Enclose/)
     await p.setViewportSize({ width: 375, height: 812 })
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth))
+    for (const [i, id] of ['minor-bop', 'pocket', 'blue-hour'].entries()) {
+      await p.locator('#demoPicker button').nth(i).click()
+      await p.waitForFunction(
+        (id) => song.id === id && video.readyState >= 2 && location.hash === '#' + id,
+        id,
+      )
+      assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth))
+      assert.equal(await p.locator('#demoChanges button').count(), 8)
+      assert(await p.evaluate(() => Math.abs(video.duration - song.duration) < 0.001))
+      await p.click('#demoChanges button:nth-child(7)')
+      await p.waitForFunction(() => si === 1 && !video.seeking)
+      await p.click('#play')
+      await p.waitForFunction(() => playing() && now() > song.harmony[6].at + 0.05)
+      await p.click('#play')
+    }
+    const timing = await p.evaluate(() =>
+      bookmarkRows.map(({ seg: s }) => {
+        const a = arrange(s, 0, 0)
+        return (
+          a.notes.length === s.notes.length &&
+          a.notes.every(([at, d, pitch], i) => {
+            const [t, g, m] = s.notes[i]
+            return Math.abs(t - s.start - at) < 0.0001 && Math.abs(g - d) < 0.0001 && pitch === m
+          })
+        )
+      }),
+    )
+    assert.deepEqual(timing, Array(30).fill(true))
     for (const file of ['index.html', ...(fs.existsSync('local.html') ? ['local.html'] : [])]) {
       await p.goto(url(file))
       await p.waitForFunction(() => video.readyState >= 2)
